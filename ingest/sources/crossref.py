@@ -1,9 +1,13 @@
+import re
+
 import requests
 
 from .base import Source, make_candidate
 
 API_URL = "https://api.crossref.org/works"
 TIMEOUT = 10
+
+_TAG_RE = re.compile(r"<[^>]+>")
 
 
 def _year_from_item(item):
@@ -15,14 +19,30 @@ def _year_from_item(item):
 
 
 def _page_count(item):
+    """Only trust a first-last page range when the pages actually differ --
+    an 'article number' used as both endpoints (common for some publishers)
+    is not a real page count. See the matching guard in openalex.py."""
     page = item.get("page")
     if not page or "-" not in page:
         return None
     try:
         start, end = page.split("-", 1)
-        return max(1, int(end) - int(start) + 1)
+        start, end = int(start), int(end)
     except ValueError:
         return None
+    if end <= start:
+        return None
+    return end - start + 1
+
+
+def _clean_abstract(raw):
+    """Crossref sometimes returns abstracts wrapped in JATS XML
+    (e.g. '<jats:p>...</jats:p>'). Strip markup so it never leaks into
+    the page as literal tag text."""
+    if not raw:
+        return None
+    text = _TAG_RE.sub("", raw)
+    return re.sub(r"\s+", " ", text).strip() or None
 
 
 class CrossrefSource(Source):
@@ -60,7 +80,7 @@ class CrossrefSource(Source):
                 abstract_url=item.get("URL"),
                 pdf_url=None,  # Crossref rarely exposes a direct OA PDF; resolve via Unpaywall.
                 publisher_url=item.get("URL"),
-                abstract=item.get("abstract"),
+                abstract=_clean_abstract(item.get("abstract")),
                 doc_type=item.get("type"),
                 page_count=_page_count(item),
                 origin=self.name,

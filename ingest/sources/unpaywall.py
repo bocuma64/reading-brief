@@ -29,5 +29,7 @@ def resolve_oa_pdf(doi):
 
     best = data.get("best_oa_location") or {}
     pdf_url = best.get("url_for_pdf") or (best.get("url") if best.get("url", "").endswith(".pdf") else None)
+    if pdf_url and "doi.org/" in pdf_url:
+        pdf_url = None  # a doi.org URL is a resolver redirect, never a raw file
     landing_page = best.get("url_for_landing_page") or best.get("url")
     return pdf_url, landing_page
