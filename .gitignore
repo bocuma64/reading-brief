@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/reading_brief.db
+data/reading_brief.db-journal
+.pytest_cache/
+*.egg-info/
+logs/

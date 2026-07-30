@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}All saved — Academic Reading Brief{% endblock %}
+{% block content %}
+<h2>All saved</h2>
+
+{% if not papers %}
+  <p>Nothing saved yet. Use the "Save" button on any item in a daily brief.</p>
+{% else %}
+  {% for paper in papers %}
+  <article aria-labelledby="saved-{{ paper.id }}-title">
+    <h3 id="saved-{{ paper.id }}-title">{{ paper.title }}</h3>
+    <p class="byline">{{ paper.authors }}, {{ paper.year }}{% if paper.source %}, <em>{{ paper.source }}</em>{% endif %}</p>
+    {% if paper.note %}<p><strong>My note:</strong> {{ paper.note }}</p>{% endif %}
+    <p class="tags-line">Tags: {% if paper.tags %}{{ paper.tags | join(', ') }}{% else %}none{% endif %}</p>
+    <p class="links">
+      {% if paper.pdf_url %}<a href="{{ paper.pdf_url }}">Read PDF</a>{% endif %}
+      {% if paper.abstract_url %}<a href="{{ paper.abstract_url }}" target="_blank" rel="noopener">Abstract</a>{% endif %}
+      {% if not paper.pdf_url and paper.publisher_url %}<a href="{{ paper.publisher_url }}" target="_blank" rel="noopener">Publisher page</a>{% endif %}
+    </p>
+  </article>
+  <hr>
+  {% endfor %}
+{% endif %}
+{% endblock %}

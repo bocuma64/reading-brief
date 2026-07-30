@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Academic Reading Brief{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1><a href="{{ url_for('index') }}">Academic Reading Brief</a></h1>
+  <nav aria-label="Secondary">
+    <a href="{{ url_for('saved') }}">All saved</a>
+    <a href="{{ url_for('tags_index') }}">Tags</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>
+  <p class="pdf-pref">
+    <label for="pdf-open-preference">PDF links open:</label>
+    <select id="pdf-open-preference">
+      <option value="same-tab">In the same tab</option>
+      <option value="new-tab">In a new tab</option>
+      <option value="embedded">In an embedded view on this page</option>
+    </select>
+  </p>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Academic Reading Brief — {{ date_str }}{% endblock %}
+{% block content %}
+<p class="brief-date"><time datetime="{{ date_str }}">{{ date_str | long_date }}</time></p>
+
+{% if not items %}
+  <p>No brief has been generated for this date yet.</p>
+  <p>Run <code>python manage.py generate-brief --date {{ date_str }}</code> to create one, or <code>python manage.py seed</code> for sample data.</p>
+{% else %}
+  {% for item in items %}
+  <article aria-labelledby="paper-{{ item.paper_id }}-title">
+    <h2 id="paper-{{ item.paper_id }}-title">{{ loop.index }}. {{ item.title }}</h2>
+    <p class="byline">
+      {{ item.authors }}, {{ item.year }}{% if item.source %}, <em>{{ item.source }}</em>{% endif %}
+      · ~{{ item.estimated_reading_minutes }} min read
+      {% if item.reading_time_basis == 'doc_type_default' %}<span class="basis-note">(estimate)</span>{% endif %}
+    </p>
+
+    <p><strong>Why this is here:</strong> {{ item.why_selected }}{% if item.why_source == 'llm' %} <span class="basis-note">(AI-drafted)</span>{% endif %}</p>
+
+    {% if item.abstract %}
+    <details>
+      <summary>Abstract</summary>
+      <p>{{ item.abstract }}</p>
+    </details>
+    {% endif %}
+
+    <p class="tags-line">Tags:
+      <span data-role="tags-display">{% if item.state.tags %}{{ item.state.tags | join(', ') }}{% else %}none yet{% endif %}</span>
+    </p>
+
+    <p class="links">
+      {% if item.pdf_url %}<a href="{{ item.pdf_url }}" class="pdf-link" data-pdf-url="{{ item.pdf_url }}">Read PDF</a>{% endif %}
+      {% if item.abstract_url %}<a href="{{ item.abstract_url }}" target="_blank" rel="noopener">Abstract</a>{% endif %}
+      {% if not item.pdf_url and item.publisher_url %}<a href="{{ item.publisher_url }}" target="_blank" rel="noopener">Publisher page</a>{% endif %}
+      {% if not item.pdf_url and not item.publisher_url and not item.abstract_url %}<span class="basis-note">No link available for this edition.</span>{% endif %}
+    </p>
+
+    <div class="editable" data-paper-id="{{ item.paper_id }}">
+      <p>
+        <label for="summary-{{ item.paper_id }}">My summary
+          {% if item.state.summary_source == 'abstract' %}<span class="basis-note">(abstract-derived, not full text)</span>{% endif %}
+        </label>
+        <textarea id="summary-{{ item.paper_id }}" data-field="summary" rows="2">{{ item.state.summary }}</textarea>
+      </p>
+      <p>
+        <label for="tags-{{ item.paper_id }}">Tags (comma-separated)</label>
+        <input id="tags-{{ item.paper_id }}" type="text" data-field="tags" value="{{ item.state.tags | join(', ') }}">
+      </p>
+      <p>
+        <label for="note-{{ item.paper_id }}">My note</label>
+        <textarea id="note-{{ item.paper_id }}" data-field="note" rows="3">{{ item.state.note }}</textarea>
+      </p>
+      <p class="controls">
+        <button type="button" data-action="toggle-saved" aria-pressed="{{ 'true' if item.state.saved else 'false' }}">{{ 'Saved ✓' if item.state.saved else 'Save' }}</button>
+        <button type="button" data-action="toggle-read" aria-pressed="{{ 'true' if item.state.read else 'false' }}">{{ 'Read ✓' if item.state.read else 'Mark as read' }}</button>
+        <button type="button" data-action="feedback" data-feedback="more_like_this">More like this</button>
+        <button type="button" data-action="feedback" data-feedback="less_like_this">Less like this</button>
+        <button type="button" data-action="feedback" data-feedback="not_relevant">Not relevant</button>
+      </p>
+      <p class="save-status" role="status" aria-live="polite" data-role="save-status"></p>
+    </div>
+  </article>
+  <hr>
+  {% endfor %}
+{% endif %}
+
+<nav class="day-nav" aria-label="Day navigation">
+  {% if prev_date %}<a href="{{ url_for('brief_for_date', date_str=prev_date) }}">Previous day</a>{% else %}<span class="disabled">Previous day</span>{% endif %}
+  <a href="{{ url_for('brief_for_date', date_str=today_str) }}">Today</a>
+  {% if next_date %}<a href="{{ url_for('brief_for_date', date_str=next_date) }}">Next day</a>{% else %}<span class="disabled">Next day</span>{% endif %}
+</nav>
+{% endblock %}

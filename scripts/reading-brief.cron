@@ -1,0 +1,5 @@
+# Example crontab entry (Linux/macOS).
+# Install with: crontab -e, then paste a line like this in, editing the path.
+#
+# Runs the daily ingestion pipeline every day at 06:00 local time.
+0 6 * * * /bin/bash /path/to/reading-brief/scripts/daily_job.sh

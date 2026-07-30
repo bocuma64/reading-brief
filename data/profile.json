@@ -1,0 +1,36 @@
+{
+  "adjacent_topics": [
+    "cognitive science",
+    "media studies",
+    "pedagogy",
+    "anthropology",
+    "cybernetics",
+    "design research"
+  ],
+  "balance": {
+    "adjacent": 1,
+    "foundational": 1,
+    "relevant": 2,
+    "serendipitous": 1
+  },
+  "exclusions": [],
+  "interests": [
+    "learning sciences",
+    "human-computer interaction",
+    "AI-mediated learning",
+    "design ethnography",
+    "accessibility",
+    "creativity"
+  ],
+  "max_items_per_day": 5,
+  "pdf_open_preference": "new-tab",
+  "preferred_authors": [],
+  "preferred_sources": [],
+  "ranking_weights": {
+    "exclusion_penalty": -100.0,
+    "preferred_author": 2.0,
+    "preferred_source": 1.5,
+    "recency": 1.0,
+    "topic_match": 3.25
+  }
+}
